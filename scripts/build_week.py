@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DAYS = os.path.join(ROOT, "days")
 WEEKS = os.path.join(ROOT, "weeks")
 INDEX = os.path.join(ROOT, "index.html")
+EXAMS = os.path.join(ROOT, "exam")
 DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:-第\d+期)?\.html$")
 
 
@@ -54,13 +55,32 @@ def collect_days():
     return sorted(items, key=lambda x: (x["date"], x["file"]))
 
 
+def collect_exams():
+    """扫描真题精读页，供首页索引使用。"""
+    items = []
+    if not os.path.isdir(EXAMS):
+        return items
+    for name in sorted(os.listdir(EXAMS), reverse=True):
+        if not name.endswith(".html"):
+            continue
+        text = open(os.path.join(EXAMS, name), encoding="utf-8").read()
+        title = re.search(r"<h1>(.*?)</h1>", text, re.S)
+        title = html.unescape(re.sub(r"<.*?>", "", title.group(1))).strip() if title else name[:-5]
+        meta = re.search(r'<(?:p|div) class="exam-meta">(.*?)</(?:p|div)>', text, re.S)
+        meta_text = html.unescape(re.sub(r"<.*?>", " ", meta.group(1))).strip() if meta else ""
+        meta_text = re.sub(r"\s+", " ", meta_text)
+        items.append({"title": title, "meta": meta_text, "file": name})
+    return items
+
+
 def render_week(week, items):
     heading = f"{week[:4]} 年第 {int(week[-2:])} 周汇总"
     lines = [
         "<!DOCTYPE html>", '<html lang="zh-CN">', "<head>", '  <meta charset="utf-8">',
         '  <meta name="viewport" content="width=device-width, initial-scale=1">',
         f"  <title>{html.escape(heading)}</title>",
-        '  <link rel="stylesheet" href="../assets/style.css">', "</head>", "<body>",
+        '  <link rel="stylesheet" href="../assets/style.css">',
+        '  <script src="../assets/app.js" defer></script>', "</head>", "<body>",
         '<header class="site-header"><div class="inner">',
         '  <p class="site-title"><a href="../index.html">考研英语长文精读 · 归档站</a></p>',
         '  <nav class="site-nav"><a href="../index.html">首页</a><a href="../about.html">使用说明</a></nav>',
@@ -91,7 +111,7 @@ def replace_block(text, start_marker, end_marker, body):
     return new
 
 
-def rebuild_index(all_days, all_weeks):
+def rebuild_index(all_days, all_weeks, exams):
     text = open(INDEX, encoding="utf-8").read()
     recent = sorted(all_days, key=lambda x: x["date"], reverse=True)[:7]
     day_cards = "\n".join(
@@ -108,7 +128,15 @@ def rebuild_index(all_days, all_weeks):
         "    </div>"
         for w, n in sorted(all_weeks.items(), reverse=True)
     ) or '    <div class="card">暂无周汇总</div>'
+    exam_cards = "\n".join(
+        '    <div class="card">\n'
+        f'      <h3><a href="exam/{e["file"]}">{html.escape(e["title"])}</a></h3>\n'
+        f'      <div class="meta">{html.escape(e["meta"])}</div>\n'
+        "    </div>"
+        for e in exams
+    ) or '    <div class="card">暂无真题精读页面</div>'
     text = replace_block(text, "<!-- DAYS_START -->", "<!-- DAYS_END -->", day_cards)
+    text = replace_block(text, "<!-- EXAMS_START -->", "<!-- EXAMS_END -->", exam_cards)
     text = replace_block(text, "<!-- WEEKS_START -->", "<!-- WEEKS_END -->", week_cards)
     open(INDEX, "w", encoding="utf-8").write(text)
 
@@ -150,8 +178,9 @@ def main():
     for name in os.listdir(WEEKS):
         if name.endswith(".html") and name[:-5] not in week_counts:
             week_counts[name[:-5]] = 0
-    rebuild_index(all_days, week_counts)
-    print(f"索引已更新: {INDEX}（{len(all_days)} 个每日页，{len(week_counts)} 个周汇总）")
+    exams = collect_exams()
+    rebuild_index(all_days, week_counts, exams)
+    print(f"索引已更新: {INDEX}（{len(all_days)} 个每日页，{len(exams)} 篇真题精读，{len(week_counts)} 个周汇总）")
 
 
 if __name__ == "__main__":

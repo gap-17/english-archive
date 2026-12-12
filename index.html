@@ -5,22 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>考研英语长文精读 · 归档站</title>
   <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
 </head>
 <body>
 <header class="site-header">
   <div class="inner">
     <p class="site-title"><a href="index.html">考研英语长文精读 · 归档站</a></p>
     <nav class="site-nav">
-      <a href="index.html">首页</a>
+      <a href="index.html" aria-current="page">首页</a>
       <a href="about.html">使用说明</a>
     </nav>
   </div>
 </header>
 <main>
-  <section class="hero">
+  <section class="hero reveal">
     <h1>每日一页，长期精读</h1>
-    <p>每天一篇独立的 HTML 讲义，逐句对照、长难句拆解、词汇卡片与 80 词总表。每周自动整合为周汇总页，便于回看与检索。</p>
+    <p>每天一篇独立的 HTML 讲义，逐句对照、长难句拆解、词汇卡片与 80 词总表；外加一篇考研真题阅读精读。每周自动整合为周汇总页，便于回看与检索。</p>
   </section>
+
+  <section class="console reveal" id="console" aria-label="学习控制台">
+    <div class="console-head">
+      <h2>学习控制台</h2>
+      <span class="hint">进度只保存在本机浏览器 · 可导出备份</span>
+    </div>
+    <div class="console-grid">
+      <div class="stat-grid">
+        <div class="stat"><span class="num" id="stat-streak">0</span><span class="label">连续学习天数</span></div>
+        <div class="stat"><span class="num" id="stat-days">0</span><span class="label">累计学习日</span></div>
+        <div class="stat"><span class="num" id="stat-sentences">0</span><span class="label">掌握长难句</span></div>
+        <div class="stat"><span class="num" id="stat-words">0</span><span class="label">掌握词汇</span></div>
+        <div class="stat"><span class="num" id="stat-exams">0</span><span class="label">真题精读完成</span></div>
+      </div>
+      <div>
+        <div class="streak-wrap">
+          <div class="ring" role="img" aria-label="今日目标进度"><span>0%</span></div>
+          <div class="ring-caption">今日目标 <strong>20</strong> 项<br>长难句 / 词汇 / 真题</div>
+        </div>
+      </div>
+    </div>
+    <div class="heatmap" id="heatmap" role="img" aria-label="最近 35 天学习热力图"></div>
+    <p class="legend">最近 35 天 · 颜色越深，当日掌握的内容越多</p>
+  </section>
+
+  <div class="toolbar reveal">
+    <input type="search" id="search" placeholder="搜索主题、期号、真题年份或题型…" aria-label="搜索归档页面">
+    <span class="spacer"></span>
+    <button type="button" id="export-progress">导出学习记录</button>
+    <button type="button" id="import-progress">导入记录</button>
+    <input type="file" id="import-file" accept="application/json" hidden>
+  </div>
 
   <h2>最近每日页面</h2>
   <div id="recent-days">
@@ -56,6 +89,16 @@
     <!-- DAYS_END -->
   </div>
 
+  <h2>真题精读</h2>
+  <div id="exam-index">
+    <!-- EXAMS_START -->
+    <div class="card">
+      <h3><a href="exam/2026-12-12.html">考研真题阅读精读 · 2026-12-12</a></h3>
+      <div class="meta">2019 年真题 题型：细节题 ×3 / 词义句意题 / 主旨大意题 来源：2019 考研英语（一）Text 2 · 第 26–30 题</div>
+    </div>
+    <!-- EXAMS_END -->
+  </div>
+
   <h2>每周汇总</h2>
   <div id="week-index">
     <!-- WEEKS_START -->
@@ -70,6 +113,6 @@
     <!-- WEEKS_END -->
   </div>
 </main>
-<footer class="site-footer">静态站点 · 每日页面 + 每周整合 · 由脚本自动生成索引</footer>
+<footer class="site-footer">静态站点 · 每日页面 + 真题精读 + 每周整合 · 学习记录仅存本机</footer>
 </body>
 </html>

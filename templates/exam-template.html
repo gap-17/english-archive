@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+  考研真题阅读理解精读模板。占位符：
+    {{DATE}}       日期 YYYY-MM-DD
+    {{YEAR}}       真题年份，如 2019
+    {{TYPE}}       涉及题型，如 细节题 / 推理题 / 主旨题
+    {{SOURCE}}     来源，如 2019 考研英语（一）Text 2
+    {{TITLE}}      文章主题
+    {{PASSAGE}}    原文 HTML（若干 <p>）
+    {{QUESTIONS}}  题目 HTML，每题结构见下方说明
+    {{VOCAB}}      生词与长难句表格 HTML
+    {{WEEK_LINK}}  所属周汇总页相对链接
+    {{PREV_LINK}} / {{NEXT_LINK}}  相邻真题页链接
+
+  每题结构（data-answer 填正确选项字母）：
+    <div class="question" data-answer="B">
+      <h3>第 1 题 <span class="qtype">细节题</span></h3>
+      <p>题干……</p>
+      <ul class="options"><li>A. ……</li><li>B. ……</li><li>C. ……</li><li>D. ……</li></ul>
+      <details class="analysis"><summary>查看解析</summary><p>定位句、同义替换、干扰项排除……</p></details>
+    </div>
+  前端脚本会把选项 li 转为可点击按钮，并记录正确率到本机。
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>考研真题精读 · {{YEAR}} · {{DATE}}</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">考研英语长文精读 · 归档站</a></p>
+    <nav class="site-nav">
+      <a href="../index.html">首页</a>
+      <a href="{{WEEK_LINK}}">本周汇总</a>
+      <a href="../about.html">使用说明</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <article>
+    <h1>考研真题阅读精读 · {{DATE}}</h1>
+    <div class="exam-meta">
+      <span class="badge year">{{YEAR}} 年真题</span>
+      <span class="badge">题型：{{TYPE}}</span>
+      <span class="badge">来源：{{SOURCE}}</span>
+    </div>
+
+    <h2>一、真题原文</h2>
+    <div class="exam-passage">{{PASSAGE}}</div>
+
+    <h2>二、题目与逐题精读</h2>
+    <p id="exam-score" class="progress-label">尚未作答 · 选择答案后自动计分</p>
+    {{QUESTIONS}}
+
+    <h2>三、生词与长难句</h2>
+    {{VOCAB}}
+
+    <p class="meta">{{PREV_LINK}} {{NEXT_LINK}}</p>
+  </article>
+</main>
+<footer class="site-footer">真题精读页 · 年份与题型来源已标注 · 学习记录仅存本机</footer>
+</body>
+</html>

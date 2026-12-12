@@ -5,51 +5,68 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>使用说明 · 考研英语长文精读归档站</title>
   <link rel="stylesheet" href="assets/style.css">
+  <script src="assets/app.js" defer></script>
 </head>
 <body>
 <header class="site-header">
   <div class="inner">
     <p class="site-title"><a href="index.html">考研英语长文精读 · 归档站</a></p>
-    <nav class="site-nav"><a href="index.html">首页</a><a href="about.html">使用说明</a></nav>
+    <nav class="site-nav"><a href="index.html">首页</a><a href="about.html" aria-current="page">使用说明</a></nav>
   </div>
 </header>
 <main>
   <h1>使用说明</h1>
-  <p>本站全部内容为 HTML 页面，不使用 Markdown 文件，以避免编码与乱码问题。</p>
+  <p>本站全部归档内容为 HTML 页面，不使用 Markdown 文件。每天两篇：原创长文精读 + 考研真题阅读精读；每周自动整合，学习进度保存在本机浏览器。</p>
 
   <h2>目录结构</h2>
   <pre class="card">site/
-├── index.html              首页索引（脚本自动重建）
-├── about.html              本说明页
-├── config.json             仓库/分支/凭据占位配置
-├── assets/style.css        统一样式
-├── templates/day-template.html  每日页面模板
-├── days/YYYY-MM-DD.html    每日独立页面
-├── weeks/YYYY-Www.html     每周汇总页
+├── index.html                  首页（学习控制台 + 三类索引，脚本重建）
+├── about.html                  本说明页
+├── config.json                 仓库 / 分支 / 凭据配置（已填真实值）
+├── assets/
+│   ├── style.css               统一样式与交互组件
+│   └── app.js                  学习记录、掌握标记、热力图、真题计分
+├── templates/
+│   ├── day-template.html       每日长文页面模板
+│   └── exam-template.html      真题精读页面模板
+├── days/YYYY-MM-DD.html        每日长文页面（同日多期带 -第N期 后缀）
+├── exam/YYYY-MM-DD.html        真题精读页面
+├── weeks/YYYY-Www.html         每周汇总页
 ├── scripts/
-│   ├── md_to_day.py        存量 Markdown → HTML 迁移工具
-│   ├── build_week.py       每周整合 + 索引重建
-│   └── deploy.py           本地 GitHub 部署
+│   ├── build_week.py           周汇总 + 首页索引重建
+│   ├── deploy.py               本地 GitHub 部署
+│   ├── md_to_day.py            单篇 Markdown 迁移工具
+│   ├── import_legacy_md.py     历史讲义批量迁移工具
+│   └── patch_interactive.py    给旧页面注入交互脚本
 └── .github/workflows/deploy.yml  Pages 发布工作流</pre>
 
-  <h2>每日页面</h2>
-  <p>复制 <code>templates/day-template.html</code>，替换 <code>{{DATE}}</code>、<code>{{ISSUE}}</code>、<code>{{TOPIC}}</code> 等占位符，保存为 <code>days/YYYY-MM-DD.html</code>。页面包含逐句对照、长难句拆解、词汇卡片与 80 词总表。</p>
+  <h2>每日长文页面</h2>
+  <p>复制 <code>templates/day-template.html</code>，替换 <code>{{DATE}}</code>、<code>{{ISSUE}}</code>、<code>{{TOPIC}}</code> 等占位符，保存为 <code>days/YYYY-MM-DD.html</code>。页面包含逐句对照、长难句拆解、词汇卡片与 80 词总表，目标词在英文中用加粗标出。</p>
+
+  <h2>真题精读页面</h2>
+  <p>复制 <code>templates/exam-template.html</code>，保存到 <code>exam/YYYY-MM-DD.html</code>。页面顶部标注<strong>真题年份</strong>、<strong>题型</strong>与<strong>来源</strong>（如「2019 考研英语（一）Text 2 · 第 26–30 题」）。原文逐段附中文参考译文；每道题含题型标签、选项、定位句与同义替换解析。</p>
+  <p>做题时点选选项再点「提交本题」，页面会显示对错并展开解析；正确率自动计入首页学习控制台。</p>
+
+  <h2>学习记录怎么用</h2>
+  <ol>
+    <li>在讲义页点每条长难句下方的「标记掌握」，或词汇表里的「掌握」按钮；变成 ✓ 即完成，再点一次可取消。</li>
+    <li>首页控制台会显示连续学习天数、累计学习日、掌握长难句/词汇数、真题完成数，以及最近 35 天热力图。</li>
+    <li>进度只存在<strong>当前浏览器的 localStorage</strong>，不上传服务器。换设备或清缓存前，点首页「导出学习记录」保存 JSON；到新设备点「导入记录」恢复。</li>
+    <li>首页搜索框可按主题、期号、真题年份或题型过滤页面。</li>
+  </ol>
 
   <h2>每周整合</h2>
-  <p>每 7 天运行一次：</p>
-  <pre class="card">python scripts/build_week.py
-# 可选：--days 14 / --all / --week 2026-W51</pre>
-  <p>脚本会按 ISO 周生成或更新 <code>weeks/YYYY-Www.html</code>，并重建首页的「最近每日页面」与「每周汇总」索引。</p>
+  <p>每 7 天运行一次（也可在生成新页面后手动运行）：</p>
+  <pre class="card">python scripts/build_week.py --all
+# 可选：--days 14 / --week 2026-W51</pre>
+  <p>脚本按 ISO 周生成或更新 <code>weeks/YYYY-Www.html</code>，并重建首页的「最近每日页面」「真题精读」「每周汇总」三块索引。</p>
 
   <h2>GitHub 部署</h2>
-  <p>本站通过本机 GitHub 服务（gh CLI + git）部署。当前 gh 已登录账号 gap-17，具备 repo / workflow 权限。</p>
-  <ol>
-    <li>把 <code>config.json</code> 中的 <code>REPLACE_GITHUB_OWNER</code>、<code>REPLACE_GITHUB_REPO</code>、<code>REPLACE_GITHUB_CREDENTIAL_PATH</code> 换成真实值，并确认 <code>branch</code>（占位为 gh-pages）。</li>
-    <li>先校验：<code>python scripts/deploy.py --dry-run</code></li>
-    <li>再部署：<code>python scripts/deploy.py</code></li>
-  </ol>
-  <p>在占位未替换前，部署脚本只给出预案、不会推送，避免误发到错误仓库。</p>
+  <p>本站通过本机 GitHub 服务（gh CLI + git）部署到 <code>gap-17/english-archive</code> 的 <code>gh-pages</code> 分支，线上地址 <a href="https://gap-17.github.io/english-archive/">gap-17.github.io/english-archive</a>。</p>
+  <pre class="card">python scripts/deploy.py --dry-run   # 只校验配置
+python scripts/deploy.py             # 真实推送</pre>
+  <p>部署脚本会检查全部 <code>REPLACE_*</code> 占位；只要还有占位就只给预案、不推送。当前配置已全部填实。commit 时脚本临时指定 git 身份，不改动全局 git 配置。</p>
 </main>
-<footer class="site-footer">静态归档站 · HTML only · 每日页面 + 每周整合</footer>
+<footer class="site-footer">静态归档站 · HTML only · 每日长文 + 真题精读 + 每周整合 + 本机学习记录</footer>
 </body>
 </html>

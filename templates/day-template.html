@@ -23,6 +23,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>每日长文精读 · {{DATE}}（第 {{ISSUE}} 期）</title>
   <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -39,6 +40,7 @@
   <article>
     <h1>每日长文精读 · {{DATE}}（第 {{ISSUE}} 期）</h1>
     <p class="meta">今日主题：{{TOPIC}} ｜ {{COUNTS}}</p>
+    <div id="day-progress" aria-label="本篇学习进度"></div>
 
     <h2>一、英文原文（逐句对照）</h2>
     {{SENTENCES}}
