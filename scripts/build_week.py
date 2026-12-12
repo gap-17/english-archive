@@ -7,7 +7,7 @@
     python scripts/build_week.py --all           # 整合全部已有页面
     python scripts/build_week.py --week 2026-W51 # 只整合指定 ISO 周
 
-脚本只处理 days/YYYY-MM-DD.html 文件，不依赖 Markdown。
+脚本处理 days/YYYY-MM-DD.html 及 days/YYYY-MM-DD-第N期.html，不依赖 Markdown。
 """
 import argparse
 import datetime
@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DAYS = os.path.join(ROOT, "days")
 WEEKS = os.path.join(ROOT, "weeks")
 INDEX = os.path.join(ROOT, "index.html")
-DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})\.html$")
+DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})(?:-第\d+期)?\.html$")
 
 
 def iso_week(date_str):
@@ -27,7 +27,7 @@ def iso_week(date_str):
     return f"{y}-W{w:02d}"
 
 
-def parse_day(path, date):
+def parse_day(path, date, name):
     text = open(path, encoding="utf-8").read()
     title = re.search(r"<h1>(.*?)</h1>", text, re.S)
     title = html.unescape(re.sub(r"<.*?>", "", title.group(1))).strip() if title else f"每日长文精读 · {date}"
@@ -42,7 +42,7 @@ def parse_day(path, date):
     if m:
         counts = f"取词：{m.group(1).strip()} ｜ {m.group(2).strip()}"
     return {"date": date, "title": title, "topic": topic, "counts": counts,
-            "week": iso_week(date), "href": f"../days/{date}.html"}
+            "week": iso_week(date), "file": name, "href": f"../days/{name}"}
 
 
 def collect_days():
@@ -50,8 +50,8 @@ def collect_days():
     for name in os.listdir(DAYS):
         m = DATE_RE.match(name)
         if m:
-            items.append(parse_day(os.path.join(DAYS, name), m.group(1)))
-    return sorted(items, key=lambda x: x["date"])
+            items.append(parse_day(os.path.join(DAYS, name), m.group(1), name))
+    return sorted(items, key=lambda x: (x["date"], x["file"]))
 
 
 def render_week(week, items):
@@ -96,7 +96,7 @@ def rebuild_index(all_days, all_weeks):
     recent = sorted(all_days, key=lambda x: x["date"], reverse=True)[:7]
     day_cards = "\n".join(
         '    <div class="card">\n'
-        f'      <h3><a href="days/{d["date"]}.html">{html.escape(d["title"])}</a></h3>\n'
+        f'      <h3><a href="days/{d["file"]}">{html.escape(d["title"])}</a></h3>\n'
         f'      <div class="meta">主题：{html.escape(d["topic"])} ｜ {html.escape(d["counts"])}</div>\n'
         "    </div>"
         for d in recent
