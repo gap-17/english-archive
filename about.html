@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>使用说明 · 考研英语长文精读归档站</title>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="index.html">考研英语长文精读 · 归档站</a></p>
+    <nav class="site-nav"><a href="index.html">首页</a><a href="about.html">使用说明</a></nav>
+  </div>
+</header>
+<main>
+  <h1>使用说明</h1>
+  <p>本站全部内容为 HTML 页面，不使用 Markdown 文件，以避免编码与乱码问题。</p>
+
+  <h2>目录结构</h2>
+  <pre class="card">site/
+├── index.html              首页索引（脚本自动重建）
+├── about.html              本说明页
+├── config.json             仓库/分支/凭据占位配置
+├── assets/style.css        统一样式
+├── templates/day-template.html  每日页面模板
+├── days/YYYY-MM-DD.html    每日独立页面
+├── weeks/YYYY-Www.html     每周汇总页
+├── scripts/
+│   ├── md_to_day.py        存量 Markdown → HTML 迁移工具
+│   ├── build_week.py       每周整合 + 索引重建
+│   └── deploy.py           本地 GitHub 部署
+└── .github/workflows/deploy.yml  Pages 发布工作流</pre>
+
+  <h2>每日页面</h2>
+  <p>复制 <code>templates/day-template.html</code>，替换 <code>{{DATE}}</code>、<code>{{ISSUE}}</code>、<code>{{TOPIC}}</code> 等占位符，保存为 <code>days/YYYY-MM-DD.html</code>。页面包含逐句对照、长难句拆解、词汇卡片与 80 词总表。</p>
+
+  <h2>每周整合</h2>
+  <p>每 7 天运行一次：</p>
+  <pre class="card">python scripts/build_week.py
+# 可选：--days 14 / --all / --week 2026-W51</pre>
+  <p>脚本会按 ISO 周生成或更新 <code>weeks/YYYY-Www.html</code>，并重建首页的「最近每日页面」与「每周汇总」索引。</p>
+
+  <h2>GitHub 部署</h2>
+  <p>本站通过本机 GitHub 服务（gh CLI + git）部署。当前 gh 已登录账号 gap-17，具备 repo / workflow 权限。</p>
+  <ol>
+    <li>把 <code>config.json</code> 中的 <code>REPLACE_GITHUB_OWNER</code>、<code>REPLACE_GITHUB_REPO</code>、<code>REPLACE_GITHUB_CREDENTIAL_PATH</code> 换成真实值，并确认 <code>branch</code>（占位为 gh-pages）。</li>
+    <li>先校验：<code>python scripts/deploy.py --dry-run</code></li>
+    <li>再部署：<code>python scripts/deploy.py</code></li>
+  </ol>
+  <p>在占位未替换前，部署脚本只给出预案、不会推送，避免误发到错误仓库。</p>
+</main>
+<footer class="site-footer">静态归档站 · HTML only · 每日页面 + 每周整合</footer>
+</body>
+</html>

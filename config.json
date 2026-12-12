@@ -1,0 +1,22 @@
+{
+  "repository": {
+    "owner": "gap-17",
+    "name": "english-archive",
+    "branch": "gh-pages",
+    "remote_url": "https://github.com/gap-17/english-archive.git"
+  },
+  "credentials": {
+    "source": "local_gh_cli",
+    "credential_path": "C:/Users/孔阿美/AppData/Roaming/GitHub CLI/hosts.yml",
+    "env_token": "GITHUB_TOKEN"
+  },
+  "pages": {
+    "base_url": "https://gap-17.github.io/english-archive/",
+    "site_dir": "site"
+  },
+  "automation": {
+    "daily_output": "site/days/YYYY-MM-DD.html",
+    "weekly_interval_days": 7,
+    "weekly_summary": "site/weeks/YYYY-Www.html"
+  }
+}

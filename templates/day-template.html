@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--
+  每日页面模板。生成新页面时替换 {{...}} 占位符，输出到 days/YYYY-MM-DD.html。
+  占位符：
+    {{DATE}}          日期 YYYY-MM-DD
+    {{ISSUE}}         期号（纯数字）
+    {{TOPIC}}         今日主题
+    {{COUNTS}}        取词与词数说明，如「取词：未学习 40 + 复习 40 = 80 ｜ 311 词 / 10 处长难句」
+    {{SENTENCES}}     逐句对照 HTML（每条 .entry）
+    {{BREAKDOWN}}     长难句拆解 HTML（每条 .breakdown）
+    {{VOCAB_CARDS}}   词汇卡片表格 HTML（含 thead/tbody）
+    {{WORD_TABLE}}    80 词总表表格 HTML（含 thead/tbody）
+    {{WEEK_LINK}}     所属周汇总页相对链接，如 ../weeks/2026-W51.html
+    {{PREV_LINK}}     上一期链接 HTML（<a ...>上一期</a>），无则留空
+    {{NEXT_LINK}}     下一期链接 HTML，无则留空
+  逐句对照单条结构：
+    <div class="entry"><div class="en"><span class="tag">[L1]</span>英文句子</div>
+    <div class="zh">中文译文</div><div class="note">〔注：word = 句中义〕</div></div>
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>每日长文精读 · {{DATE}}（第 {{ISSUE}} 期）</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <p class="site-title"><a href="../index.html">考研英语长文精读 · 归档站</a></p>
+    <nav class="site-nav">
+      <a href="../index.html">首页</a>
+      <a href="{{WEEK_LINK}}">本周汇总</a>
+      <a href="../about.html">使用说明</a>
+    </nav>
+  </div>
+</header>
+<main>
+  <article>
+    <h1>每日长文精读 · {{DATE}}（第 {{ISSUE}} 期）</h1>
+    <p class="meta">今日主题：{{TOPIC}} ｜ {{COUNTS}}</p>
+
+    <h2>一、英文原文（逐句对照）</h2>
+    {{SENTENCES}}
+
+    <h2>二、长难句拆解</h2>
+    {{BREAKDOWN}}
+
+    <h2>三、词汇卡片（未融入文章的其余词）</h2>
+    {{VOCAB_CARDS}}
+
+    <h2>四、今日 80 词总表</h2>
+    {{WORD_TABLE}}
+
+    <p class="meta">
+      {{PREV_LINK}} {{NEXT_LINK}}
+    </p>
+  </article>
+</main>
+<footer class="site-footer">静态归档页 · 由每日模板生成 · 每周整合进站点索引</footer>
+</body>
+</html>
