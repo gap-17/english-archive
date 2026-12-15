@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 2026-12-14 两页 HTML 转为纯文字投递稿（保留逐句对照/拆解/80词总表 + 真题要点），按 20480 字节拆分。"""
+"""把 2026-12-15 两页 HTML 转为纯文字投递稿（保留逐句对照/拆解/80词总表 + 真题要点），按 20480 字节拆分。"""
 import html
 import os
 import re
@@ -22,9 +22,9 @@ def strip_comment(t):
     return re.sub(r"<!--.*?-->", "", t, count=1, flags=re.S)
 
 # ---------- 长文页 ----------
-day = strip_comment(open(os.path.join(ROOT, "days", "2026-12-14.html"), encoding="utf-8").read())
+day = strip_comment(open(os.path.join(ROOT, "days", "2026-12-15.html"), encoding="utf-8").read())
 lines = []
-lines.append("## 每日长文精读 · 2026-12-14（第 12 期）")
+lines.append("## 每日长文精读 · 2026-12-15（第 13 期）")
 m = re.search(r'<p class="meta">(.*?)</p>', day, re.S)
 if m:
     lines.append(strip_tags(m.group(1)))
@@ -40,7 +40,7 @@ for en, zh, note in re.findall(
 lines.append("### 二、长难句拆解")
 for title, core, mod, trans in re.findall(
         r'<div class="breakdown"><h3>(.*?)</h3>\s*<p><span class="label">主干：</span>(.*?)</p>\s*'
-        r'<p><span class="label">修饰：</span>(.*?)</p>\s*<p><span class="label">参考译文：</span>(.*?)</p></div>', day, re.S):
+        r'<p><span class="label">修饰：</span>(.*?)</p>\s*<p><span class="label">参考译文：</span>(.*?)</p>\s*</div>', day, re.S):
     lines.append("【" + strip_tags(title) + "】")
     lines.append("主干：" + strip_tags(core))
     lines.append("修饰：" + strip_tags(mod))
@@ -56,15 +56,16 @@ if wt:
             lines.append(" | ".join(cells))
 
 # ---------- 真题要点 ----------
-exam = strip_comment(open(os.path.join(ROOT, "exam", "2026-12-14.html"), encoding="utf-8").read())
+exam = strip_comment(open(os.path.join(ROOT, "exam", "2026-12-15.html"), encoding="utf-8").read())
 lines.append("\n### 真题精读要点")
-lines.append("年份：2019 ｜ 题型：细节题×2 / 推理题×2 / 主旨大意题 ｜ 来源：2019 考研英语（一）Text 4 · 第 36–40 题")
+lines.append("年份：2020 ｜ 题型：细节题×2 / 推理题 / 例证题 / 态度题 ｜ 来源：2020 考研英语（一）Text 1 · 第 21–25 题")
+lines.append("主题：英国“文化之城”提议——荣誉背后，什么才是真正的成功？")
 ans_summary = {
-    "36": "裁决将使更多网购者缴纳销售税。",
-    "37": "被推翻的旧裁决被各州认为不利。",
-    "38": "实体存在规则损害了公平竞争。",
-    "39": "大型连锁经营者最欢迎该裁决。",
-    "40": "作者客观陈述裁决并讨论其后果。",
+    "21": "该奖可增强英国城镇的经济实力（吸引资金、创造就业）。",
+    "22": "有人认为它是一场自欺欺人的自我庆祝。",
+    "23": "头衔持有者只有致力于长期成长才算真正成功。",
+    "24": "提及格拉斯哥是为正面例证“这能做到”。",
+    "25": "作者对提议的态度总体是赞许的。",
 }
 qblocks = re.findall(r'<div class="question" data-answer="([A-D])">\s*<h3>第 (\d+) 题 <span class="qtype">(.*?)</span></h3>', exam)
 for ans, num, typ in qblocks:
@@ -74,7 +75,7 @@ text = clean("\n".join(lines))
 os.makedirs(OUT_DIR, exist_ok=True)
 
 # 首条加抬头
-header = "【发给群聊『英语长文阅读』】2026-12-14 考研英语精读讲义（长文 + 2019 真题 Text 4）\n\n"
+header = "【发给群聊『英语长文阅读』】2026-12-15 考研英语精读讲义（长文 + 2020 真题 Text 1）\n\n"
 full = header + text
 data = full.encode("utf-8")
 print("总字节:", len(data))
@@ -100,7 +101,7 @@ else:
 
 for i, p in enumerate(parts, 1):
     pb = len(p.encode("utf-8"))
-    idx = f"① " if i == 1 else (f"② " if i == 2 else (f"③ " if i == 3 else f"[{i}] "))
-    path = os.path.join(OUT_DIR, f"2026-12-14-part{i}.txt")
+    idx = "① " if i == 1 else (f"② " if i == 2 else (f"③ " if i == 3 else f"[{i}] "))
+    path = os.path.join(OUT_DIR, f"2026-12-15-part{i}.txt")
     open(path, "w", encoding="utf-8").write(idx + p)
     print(f"part{i}: {len((idx+p).encode('utf-8'))} bytes -> {path}")
