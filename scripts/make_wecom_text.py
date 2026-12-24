@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 2026-12-15 两页 HTML 转为纯文字投递稿（保留逐句对照/拆解/80词总表 + 真题要点），按 20480 字节拆分。"""
+"""把 2026-12-23 两页 HTML 转为纯文字投递稿（保留逐句对照/拆解/80词总表 + 真题要点），按 20480 字节拆分。"""
 import html
 import os
 import re
@@ -22,9 +22,9 @@ def strip_comment(t):
     return re.sub(r"<!--.*?-->", "", t, count=1, flags=re.S)
 
 # ---------- 长文页 ----------
-day = strip_comment(open(os.path.join(ROOT, "days", "2026-12-15.html"), encoding="utf-8").read())
+day = strip_comment(open(os.path.join(ROOT, "days", "2026-12-23.html"), encoding="utf-8").read())
 lines = []
-lines.append("## 每日长文精读 · 2026-12-15（第 13 期）")
+lines.append("## 每日长文精读 · 2026-12-23（第 15 期）")
 m = re.search(r'<p class="meta">(.*?)</p>', day, re.S)
 if m:
     lines.append(strip_tags(m.group(1)))
@@ -56,16 +56,16 @@ if wt:
             lines.append(" | ".join(cells))
 
 # ---------- 真题要点 ----------
-exam = strip_comment(open(os.path.join(ROOT, "exam", "2026-12-15.html"), encoding="utf-8").read())
+exam = strip_comment(open(os.path.join(ROOT, "exam", "2026-12-23.html"), encoding="utf-8").read())
 lines.append("\n### 真题精读要点")
-lines.append("年份：2020 ｜ 题型：细节题×2 / 推理题 / 例证题 / 态度题 ｜ 来源：2020 考研英语（一）Text 1 · 第 21–25 题")
-lines.append("主题：英国“文化之城”提议——荣誉背后，什么才是真正的成功？")
+lines.append("年份：2020 ｜ 题型：细节题×3 / 态度题 / 推理题 ｜ 来源：2020 考研英语（一）Text 2 · 第 26–30 题")
+lines.append("主题：科学出版的“印钞许可”——免费劳动与少数大公司的利润垄断")
 ans_summary = {
-    "21": "该奖可增强英国城镇的经济实力（吸引资金、创造就业）。",
-    "22": "有人认为它是一场自欺欺人的自我庆祝。",
-    "23": "头衔持有者只有致力于长期成长才算真正成功。",
-    "24": "提及格拉斯哥是为正面例证“这能做到”。",
-    "25": "作者对提议的态度总体是赞许的。",
+    "26": "论文内容与同行评议均为无偿提供，出版商获取内容不花成本。",
+    "27": "主要依托对价格不敏感的大学图书馆订阅而繁荣。",
+    "28": "作者对 Sci-Hub 走红所暴露的合法制度失序表示担忧。",
+    "29": "开放获取条款允许出版商通过延缓开放或收费保留盈利空间。",
+    "30": "少数大公司靠多数人的免费劳动牟利（少数人以多数人为食）。",
 }
 qblocks = re.findall(r'<div class="question" data-answer="([A-D])">\s*<h3>第 (\d+) 题 <span class="qtype">(.*?)</span></h3>', exam)
 for ans, num, typ in qblocks:
@@ -74,8 +74,7 @@ for ans, num, typ in qblocks:
 text = clean("\n".join(lines))
 os.makedirs(OUT_DIR, exist_ok=True)
 
-# 首条加抬头
-header = "【发给群聊『英语长文阅读』】2026-12-15 考研英语精读讲义（长文 + 2020 真题 Text 1）\n\n"
+header = "【发给群聊『英语长文阅读』】2026-12-23 考研英语精读讲义（长文 + 2020 真题 Text 2）\n\n"
 full = header + text
 data = full.encode("utf-8")
 print("总字节:", len(data))
@@ -102,6 +101,6 @@ else:
 for i, p in enumerate(parts, 1):
     pb = len(p.encode("utf-8"))
     idx = "① " if i == 1 else (f"② " if i == 2 else (f"③ " if i == 3 else f"[{i}] "))
-    path = os.path.join(OUT_DIR, f"2026-12-15-part{i}.txt")
+    path = os.path.join(OUT_DIR, f"2026-12-23-part{i}.txt")
     open(path, "w", encoding="utf-8").write(idx + p)
     print(f"part{i}: {len((idx+p).encode('utf-8'))} bytes -> {path}")
