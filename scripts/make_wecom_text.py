@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 2026-12-24 两页 HTML 转为纯文字投递稿（保留逐句对照/拆解/80词总表 + 真题要点），按 20480 字节拆分。"""
+"""把 2026-12-25 两页 HTML 转为纯文字投递稿（保留逐句对照/拆解/80词总表 + 真题要点），按 20480 字节拆分。"""
 import html
 import os
 import re
@@ -8,6 +8,8 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(os.path.dirname(ROOT), ".workbuddy", "wecom-out")
 LIMIT = 20480
+DATE = "2026-12-25"
+ISSUE = 17
 
 def strip_tags(s):
     s = re.sub(r"<[^>]+>", "", s)
@@ -22,9 +24,9 @@ def strip_comment(t):
     return re.sub(r"<!--.*?-->", "", t, count=1, flags=re.S)
 
 # ---------- 长文页 ----------
-day = strip_comment(open(os.path.join(ROOT, "days", "2026-12-24.html"), encoding="utf-8").read())
+day = strip_comment(open(os.path.join(ROOT, "days", DATE + ".html"), encoding="utf-8").read())
 lines = []
-lines.append("## 每日长文精读 · 2026-12-24（第 16 期）")
+lines.append(f"## 每日长文精读 · {DATE}（第 {ISSUE} 期）")
 m = re.search(r'<p class="meta">(.*?)</p>', day, re.S)
 if m:
     lines.append(strip_tags(m.group(1)))
@@ -56,16 +58,16 @@ if wt:
             lines.append(" | ".join(cells))
 
 # ---------- 真题要点 ----------
-exam = strip_comment(open(os.path.join(ROOT, "exam", "2026-12-24.html"), encoding="utf-8").read())
+exam = strip_comment(open(os.path.join(ROOT, "exam", DATE + ".html"), encoding="utf-8").read())
 lines.append("\n### 真题精读要点")
-lines.append("年份：2020 ｜ 题型：细节题×3 / 写作方法题 / 推理题 ｜ 来源：2020 考研英语（一）Text 3 · 第 31–35 题")
-lines.append("主题：董事会性别配额——美德信号还是特权加固？")
+lines.append("年份：2020 ｜ 题型：细节题×2 / 推理题×2 / 主旨大意题 ｜ 来源：2020 考研英语（一）Text 4 · 第 36–40 题")
+lines.append("主题：法国数字服务税——单边征税与全球税制僵局")
 ans_summary = {
-    "31": "刘易斯与哈达德提案对减少性别偏见几乎无益，属不真诚的美德信号。",
-    "32": "加州性别配额法明确按性别分类，州长承认其可能违宪。",
-    "33": "引用 Catalyst 研究是为说明女性董事比例在无政府干预时已稳步上升，配额并无必要。",
-    "34": "挪威全国性配额导致把性别当首要资格，经验不足者进入董事会。",
-    "35": "政策制定应把可行性（能否真正奏效）置于首位，而非仅作姿态。",
+    "36": "法国参议院通过数字服务税，对美国大型科技跨国公司征收新税。",
+    "37": "美国贸易代表已启动调查，可能引发针对法国的贸易反制措施。",
+    "38": "各国普遍认为现行国际税收体系未能跟上当前经济，亟需升级。",
+    "39": "法美围绕数字税的冲突使 OECD 协调的国际税收方案前景未卜。",
+    "40": "法国引领数字服务税浪潮，是全文最贴切的标题。",
 }
 qblocks = re.findall(r'<div class="question" data-answer="([A-D])">\s*<h3>第 (\d+) 题 <span class="qtype">(.*?)</span></h3>', exam)
 for ans, num, typ in qblocks:
@@ -74,7 +76,7 @@ for ans, num, typ in qblocks:
 text = clean("\n".join(lines))
 os.makedirs(OUT_DIR, exist_ok=True)
 
-header = "【发给群聊『英语长文阅读』】2026-12-24 考研英语精读讲义（长文 + 2020 真题 Text 3）\n\n"
+header = f"【发给群聊『英语长文阅读』】{DATE} 考研英语精读讲义（长文 + 2020 真题 Text 4）\n\n"
 full = header + text
 data = full.encode("utf-8")
 print("总字节:", len(data))
@@ -100,6 +102,6 @@ else:
 
 for i, p in enumerate(parts, 1):
     pb = len(p.encode("utf-8"))
-    path = os.path.join(OUT_DIR, f"2026-12-24-part{i}.txt")
+    path = os.path.join(OUT_DIR, f"{DATE}-part{i}.txt")
     open(path, "w", encoding="utf-8").write(p)
     print(f"part{i}: {pb} bytes -> {path}")
