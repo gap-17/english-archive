@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 2026-12-28 两页 HTML 转为纯文字投递稿（保留逐句对照/拆解/80词总表 + 真题要点），按 20480 字节拆分。"""
+"""把 2026-12-29 两页 HTML 转为纯文字投递稿（保留逐句对照/拆解/80词总表 + 真题要点），按 20480 字节拆分。"""
 import html
 import os
 import re
@@ -8,8 +8,8 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(os.path.dirname(ROOT), ".workbuddy", "wecom-out")
 LIMIT = 20480
-DATE = "2026-12-28"
-ISSUE = 19
+DATE = "2026-12-29"
+ISSUE = 20
 
 def strip_tags(s):
     s = re.sub(r"<[^>]+>", "", s)
@@ -60,14 +60,14 @@ if wt:
 # ---------- 真题要点 ----------
 exam = strip_comment(open(os.path.join(ROOT, "exam", DATE + ".html"), encoding="utf-8").read())
 lines.append("\n### 真题精读要点")
-lines.append("年份：2021 ｜ 题型：细节题 / 例证题 / 主旨大意题 ｜ 来源：2021 考研英语（一）Text 2 · 第 26–30 题")
-lines.append("主题：印尼有条件现金转移支付（CCT）与森林砍伐——扶贫与环保并非必然冲突")
+lines.append("年份：2021 ｜ 题型：细节题 / 推理题 / 例证题 / 主旨大意题 ｜ 来源：2021 考研英语（一）Text 3 · 第 31–35 题")
+lines.append("主题：维多利亚人为何不爱在镜头前微笑——曝光、牙齿与体面")
 ans_summary = {
-    "26": "CCT 旨在减少不平等、打破贫困循环，即帮助贫困家庭改善生活（B）。",
-    "27": "引用墨西哥研究是为了佐证「经济增长往往伴随环境退化」这一传统观点（D）。",
-    "28": "费拉罗想弄清印尼扶贫项目是否影响毁林，即 CCT 与森林损失的关系（C）。",
-    "29": "即便未能减贫，避免毁林的碳减排价值也超过成本，最有价值在于保护环境（C）。",
-    "30": "全文围绕 CCT 项目对森林与环境的影响展开，中心是一个项目的效果（A）。",
+    "31": "作者在推特发帖让人惊讶地发现维多利亚人也会笑，改变了人们对维多利亚人的印象（A）。",
+    "32": "收藏的微笑照片只占当时海量肖像的极小比例，属罕见（B）。",
+    "33": "1890 年代曝光已近乎瞬间，不笑源于牙齿卫生差、露齿笑有失体面（D）。",
+    "34": "连爱开怀大笑的马克·吐温都称照片里的固定傻笑最毁人，可见反对露齿笑是根深蒂固的观念（A）。",
+    "35": "全文解释多数维多利亚人为何在照片中显得严肃（不笑）（A）。",
 }
 qblocks = re.findall(r'<div class="question" data-answer="([A-D])">\s*<h3>第 (\d+) 题 <span class="qtype">(.*?)</span></h3>', exam)
 for ans, num, typ in qblocks:
@@ -76,7 +76,7 @@ for ans, num, typ in qblocks:
 text = clean("\n".join(lines))
 os.makedirs(OUT_DIR, exist_ok=True)
 
-header = f"【发给群聊『英语长文阅读』】{DATE} 考研英语精读讲义（长文 + 2021 真题 Text 2）\n\n"
+header = f"【发给群聊『英语长文阅读』】{DATE} 考研英语精读讲义（长文 + 2021 真题 Text 3）\n\n"
 full = header + text
 data = full.encode("utf-8")
 print("总字节:", len(data))
@@ -84,21 +84,14 @@ print("总字节:", len(data))
 if len(data) <= LIMIT:
     parts = [full]
 else:
-    parts = []
-    cur = header
-    cur_len = len(cur.encode("utf-8"))
-    for para in text.split("\n"):
-        pline = para + "\n"
-        b = len(pline.encode("utf-8"))
-        if cur_len + b > LIMIT:
-            parts.append(cur)
-            cur = pline
-            cur_len = b
-        else:
-            cur += pline
-            cur_len += b
-    if cur.strip():
-        parts.append(cur)
+    # 优先在「真题精读要点」处自然分条，避免把该节标题割裂到上一条
+    marker = "\n### 真题精读要点"
+    if marker in text:
+        day_part, exam_part = text.split(marker, 1)
+        parts = [header + day_part.strip(), "### 真题精读要点" + exam_part.strip()]
+        assert all(len(x.encode("utf-8")) <= LIMIT for x in parts), "单条仍超限"
+    else:
+        raise SystemExit('未找到真题要点分隔标记，请检查文本格式')
 
 for i, p in enumerate(parts, 1):
     pb = len(p.encode("utf-8"))
