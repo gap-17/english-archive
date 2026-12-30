@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 2026-12-29 两页 HTML 转为纯文字投递稿（保留逐句对照/拆解/80词总表 + 真题要点），按 20480 字节拆分。"""
+"""把 2026-12-30 两页 HTML 转为纯文字投递稿（保留逐句对照/拆解/80词总表 + 真题要点），按 20480 字节拆分。"""
 import html
 import os
 import re
@@ -8,8 +8,8 @@ import re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIR = os.path.join(os.path.dirname(ROOT), ".workbuddy", "wecom-out")
 LIMIT = 20480
-DATE = "2026-12-29"
-ISSUE = 20
+DATE = "2026-12-30"
+ISSUE = 21
 
 def strip_tags(s):
     s = re.sub(r"<[^>]+>", "", s)
@@ -60,14 +60,14 @@ if wt:
 # ---------- 真题要点 ----------
 exam = strip_comment(open(os.path.join(ROOT, "exam", DATE + ".html"), encoding="utf-8").read())
 lines.append("\n### 真题精读要点")
-lines.append("年份：2021 ｜ 题型：细节题 / 推理题 / 例证题 / 主旨大意题 ｜ 来源：2021 考研英语（一）Text 3 · 第 31–35 题")
-lines.append("主题：维多利亚人为何不爱在镜头前微笑——曝光、牙齿与体面")
+lines.append("年份：2021 ｜ 题型：细节题 / 推理题 ｜ 来源：2021 考研英语（一）Text 4 · 第 36–40 题")
+lines.append("主题：网络中立之争——宽带监管、上诉法院与国会的下一步")
 ans_summary = {
-    "31": "作者在推特发帖让人惊讶地发现维多利亚人也会笑，改变了人们对维多利亚人的印象（A）。",
-    "32": "收藏的微笑照片只占当时海量肖像的极小比例，属罕见（B）。",
-    "33": "1890 年代曝光已近乎瞬间，不笑源于牙齿卫生差、露齿笑有失体面（D）。",
-    "34": "连爱开怀大笑的马克·吐温都称照片里的固定傻笑最毁人，可见反对露齿笑是根深蒂固的观念（A）。",
-    "35": "全文解释多数维多利亚人为何在照片中显得严肃（不笑）（A）。",
+    "36": "长期担忧宽带商偏袒关联网站、冷落竞争对手，即在对待客户时表现出偏袒（C）。",
+    "37": "2017 年命令废除网络中立规则、否认 FCC 监管权并禁止州监管，属反监管立场（B）。",
+    "38": "AT&T 被举为偏袒自家流媒体、牺牲 Netflix 与 Apple TV 的例子，即从事反竞争行为（B）。",
+    "39": "Millett 法官称裁决结果脱离现代宽带服务的现实，即与现实脱节（D）。",
+    "40": "无休止的法律战迫切要求国会出手授权并立规，以确保网络中立（A）。",
 }
 qblocks = re.findall(r'<div class="question" data-answer="([A-D])">\s*<h3>第 (\d+) 题 <span class="qtype">(.*?)</span></h3>', exam)
 for ans, num, typ in qblocks:
@@ -76,7 +76,7 @@ for ans, num, typ in qblocks:
 text = clean("\n".join(lines))
 os.makedirs(OUT_DIR, exist_ok=True)
 
-header = f"【发给群聊『英语长文阅读』】{DATE} 考研英语精读讲义（长文 + 2021 真题 Text 3）\n\n"
+header = f"【发给群聊『英语长文阅读』】{DATE} 考研英语精读讲义（长文 + 2021 真题 Text 4）\n\n"
 full = header + text
 data = full.encode("utf-8")
 print("总字节:", len(data))
